@@ -1,5 +1,5 @@
-#define _CRT_SECURE_NO_WARNINGS // отключает предупреждения MSVC для scanf/fopen и др. 
-#define _USE_MATH_DEFINES // подключает константы вроде M_PI из math.h в MSVC 
+#define _CRT_SECURE_NO_WARNINGS // отключает предупреждения MSVC для scanf/fopen и др.
+#define _USE_MATH_DEFINES // подключает константы вроде M_PI из math.h в MSVC
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -7,13 +7,11 @@
 
 // прототипы функций
 
-int otr(double xn, double xk); // выбор вида промежутка
 double F1(double x); // первая функция
 double F2(double x); // вторая функция
 void prep_graph(double xn, double xk, double (*fn)(double), int func_choice,
-    double vals[60], double* y_min, double* y_max); // подготовка значений и масштаба графика
+                double vals[60]); // подготовка значений графика
 void group_mas(double arr[], int n); // перестановка элементов массива по группам
-double rand_num(int seed, int nom); // генератор числа в [0, 1)
 
 int main() {
     setlocale(LC_ALL, "Russian");
@@ -43,6 +41,7 @@ int main() {
         printf("   Выберите действие: ");
         ok_in = scanf("%d", &choice_1);
         if (ok_in != 1) {
+            while (getchar() != '\n');
             printf("   Ошибка ввода, введите число от 1 до 3.\n");
             choice_1 = 0;
             continue;
@@ -51,7 +50,7 @@ int main() {
         if (choice_1 == 1) {
             do {
                 printf("\n   Действия с математическими функциями:\n");
-                printf("Функции: \n    F1(x) = sin(pi * x) / x - 2 * cos(2 * pi * x)\n    F2(x) = ln(1 + u^2) + cos(u), где u = x^2 - 2x при x < 1 и u = sqrt(x + 3) при x >= 1\n");
+                printf("Функции:\nF1(x) = sin(pi*x)/x - 2*cos(2*pi*x)\nF2(x) = ln(1+u^2)+cos(u) где u = x^2 - 2x при x < 1 и u = sqrt(x+3) при x >= 1\n");
                 printf("1. Найти F1(x)\n");
                 printf("2. Найти F2(x)\n");
                 printf("3. Вычислить F1(x) на заданном интервале\n");
@@ -62,6 +61,7 @@ int main() {
                 printf("   Выберите номер действия: ");
                 ok_in = scanf("%d", &choice_2);
                 if (ok_in != 1) {
+                    while (getchar() != '\n');
                     printf("   Ошибка ввода, выберите пункт от 1 до 7.\n");
                     choice_2 = 0;
                     continue;
@@ -69,12 +69,14 @@ int main() {
 
                 // пункты 1-2: расчёт в одной точке
                 if (choice_2 == 1 || choice_2 == 2) {
-                    if (choice_2 == 1) fn = F1;
+                    if (choice_2 == 1)
+                        fn = F1;
                     else fn = F2;
 
                     printf("   Введите значение x: ");
                     ok_in = scanf("%lf", &x);
                     if (ok_in != 1) {
+                        while (getchar() != '\n');
                         printf("   Ошибка ввода x.\n");
                         continue;
                     }
@@ -104,6 +106,7 @@ int main() {
                     printf("   Введите начало и конец интервала: ");
                     ok_in = scanf("%lf %lf", &xn, &xk);
                     if (ok_in != 2) {
+                        while (getchar() != '\n');
                         printf("   Ошибка ввода границ интервала.\n");
                         continue;
                     }
@@ -115,6 +118,7 @@ int main() {
                     printf("   Введите шаг h: ");
                     ok_in = scanf("%lf", &h);
                     if (ok_in != 1) {
+                        while (getchar() != '\n');
                         printf("   Ошибка ввода шага h.\n");
                         continue;
                     }
@@ -132,6 +136,7 @@ int main() {
                     printf("   Ваш выбор: ");
                     ok_in = scanf("%d", &a);
                     if (ok_in != 1) {
+                        while (getchar() != '\n');
                         printf("   Ошибка ввода типа промежутка.\n");
                         continue;
                     }
@@ -140,31 +145,31 @@ int main() {
                         continue;
                     }
 
-                    puts("-----------------");
-                    puts("|   x   | F(x)  |");
-                    puts("-----------------");
+                    puts("---------------------");
+                    puts("|    x    |  F(x)   |");
+                    puts("---------------------");
 
                     int start_k = (a == 2 || a == 4) ? 1 : 0;
-                    int steps = (int)((xk - xn) / h);
+                    int steps = (int)((xk - xn) / h + 1e-9);
 
                     for (int k = start_k; k <= steps; k++) {
                         double i = xn + k * h;
-                        if (i > xk) {
+                        if (i > xk + 1e-9) {
                             break;
                         }
-                        if (i == xk && (a == 3 || a == 4)) {
+                        if (fabs(i - xk) < 1e-9 && (a == 3 || a == 4)) {
                             break;
                         }
 
-                        if (choice_2 == 3 && i == 0.0) {
-                            printf("| %5.2lf | ОШИБКА |\n", i);
+                        if (choice_2 == 3 && fabs(i) < 1e-9) {
+                            printf("| %7.4lf | ОШИБКА  |\n", i);
                         }
                         else {
                             res = fn(i);
-                            printf("| %5.2lf | %5.2lf |\n", i, res);
+                            printf("| %7.4lf | %7.4lf |\n", i, res);
                         }
                     }
-                    puts("-----------------");
+                    puts("---------------------");
                 }
                 // пункт 5: график
                 else if (choice_2 == 5) {
@@ -172,6 +177,7 @@ int main() {
                     printf("   Какую функцию строить? (1 - F1, 2 - F2): ");
                     ok_in = scanf("%d", &func_choice);
                     if (ok_in != 1) {
+                        while (getchar() != '\n');
                         printf("   Ошибка ввода выбора функции.\n");
                         continue;
                     }
@@ -190,6 +196,7 @@ int main() {
                     printf("   Введите начало и конец интервала: ");
                     ok_in = scanf("%lf %lf", &xn, &xk);
                     if (ok_in != 2) {
+                        while (getchar() != '\n');
                         printf("   Ошибка ввода границ интервала.\n");
                         continue;
                     }
@@ -198,12 +205,35 @@ int main() {
                         continue;
                     }
 
-                    int width = 60;          // ширина поля
-                    int height = 20;         // высота поля
-                    double vals[60];         // одно значение функции для каждого столбца
-                    double y_min, y_max;     // границы по Y
+                    int width = 60; // ширина поля
+                    int height = 20; // высота поля
+                    double vals[60]; // одно значение функции для каждого столбца
+                    double y_min = 1000000.0; // минимум по Y
+                    double y_max = -1000000.0; // максимум по Y
 
-                    prep_graph(xn, xk, fn, func_choice, vals, &y_min, &y_max);
+                    prep_graph(xn, xk, fn, func_choice, vals);
+
+                    for (int j = 0; j < width; j++) {
+                        double sy = vals[j];
+                        if (sy == sy) {
+                            if (sy < y_min) y_min = sy;
+                            if (sy > y_max) y_max = sy;
+                        }
+                    }
+
+                    if (y_min > y_max) {
+                        y_min = -5.0;
+                        y_max = 5.0;
+                    }
+                    else if (y_max - y_min < 0.0001) {
+                        y_min -= 1.0;
+                        y_max += 1.0;
+                    }
+                    else {
+                        double delta = 0.1 * (y_max - y_min); // небольшой отступ сверху и снизу
+                        y_min -= delta;
+                        y_max += delta;
+                    }
 
                     int has_y_axis = (xn <= 0.0 && xk >= 0.0);
                     int y_axis_col = -1;
@@ -217,7 +247,6 @@ int main() {
 
                     printf("\n--- ГРАФИК ---\n");
                     printf("\nГрафик F%d на интервале [%.2lf, %.2lf]\n", func_choice, xn, xk);
-                    
 
                     for (int i = 0; i < height; i++) {
                         double current_y = y_max - row_step * i;
@@ -227,13 +256,12 @@ int main() {
 
                         for (int j = 0; j < width; j++) {
                             int is_y_axis = (has_y_axis && j == y_axis_col);
-
                             double y1 = vals[j];
                             double y2 = (j + 1 < width) ? vals[j + 1] : y1;
                             int ok1 = (y1 == y1); // проверка, что не NAN
                             int ok2 = (y2 == y2);
-
                             int is_point = 0;
+
                             if (ok1 && ok2) {
                                 double seg_min = (y1 < y2) ? y1 : y2;
                                 double seg_max = (y1 > y2) ? y1 : y2;
@@ -277,6 +305,7 @@ int main() {
                     printf("   Какую функцию считать? (1 - F1, 2 - F2): ");
                     ok_in = scanf("%d", &func_choice);
                     if (ok_in != 1) {
+                        while (getchar() != '\n');
                         printf("   Ошибка ввода выбора функции.\n");
                         continue;
                     }
@@ -299,6 +328,7 @@ int main() {
                     printf("   Ваш выбор: ");
                     ok_in = scanf("%d", &mode);
                     if (ok_in != 1) {
+                        while (getchar() != '\n');
                         printf("   Ошибка ввода режима.\n");
                         continue;
                     }
@@ -307,6 +337,7 @@ int main() {
                         printf("   Сколько чисел хотите ввести? ");
                         ok_in = scanf("%d", &n);
                         if (ok_in != 1) {
+                            while (getchar() != '\n');
                             printf("   Ошибка ввода количества.\n");
                             continue;
                         }
@@ -322,6 +353,7 @@ int main() {
                             printf("   Введите x (%d): ", i + 1);
                             ok_in = scanf("%lf", &cur_x);
                             if (ok_in != 1) {
+                                while (getchar() != '\n');
                                 printf("   Ошибка ввода x (%d), повторите ввод.\n", i + 1);
                                 i--;
                                 continue;
@@ -341,6 +373,7 @@ int main() {
                         printf("   Введите начальный x и шаг: ");
                         ok_in = scanf("%lf %lf", &x0, &step);
                         if (ok_in != 2) {
+                            while (getchar() != '\n');
                             printf("   Ошибка ввода начального x и шага.\n");
                             continue;
                         }
@@ -365,6 +398,7 @@ int main() {
                         printf("   Введите границы промежутка: ");
                         ok_in = scanf("%lf %lf", &xn, &xk);
                         if (ok_in != 2) {
+                            while (getchar() != '\n');
                             printf("   Ошибка ввода границ промежутка.\n");
                             continue;
                         }
@@ -375,12 +409,14 @@ int main() {
                         printf("   Введите начальное число для генератора: ");
                         ok_in = scanf("%d", &seed);
                         if (ok_in != 1) {
+                            while (getchar() != '\n');
                             printf("   Ошибка ввода числа.\n");
                             continue;
                         }
                         printf("   Сколько точек взять? ");
                         ok_in = scanf("%d", &n);
                         if (ok_in != 1) {
+                            while (getchar() != '\n');
                             printf("   Ошибка ввода количества точек.\n");
                             continue;
                         }
@@ -389,11 +425,13 @@ int main() {
                             continue;
                         }
 
+                        srand((unsigned int)seed);
+
                         puts("-------------------");
                         puts("|    x    |  F(x) |");
                         puts("-------------------");
                         for (int i = 0; i < n; i++) {
-                            cur_x = xn + rand_num(seed, i + 1) * (xk - xn);
+                            cur_x = xn + ((double)rand() / (double)RAND_MAX) * (xk - xn);
                             if (func_choice == 1 && cur_x == 0.0) {
                                 printf("| %7.2lf | ОДЗ!  |\n", cur_x);
                             }
@@ -421,6 +459,7 @@ int main() {
             printf("   Введите размер массива (от 1 до 100) (все значния в массиве вводятся с клавитуры): ");
             ok_in = scanf("%d", &n);
             if (ok_in != 1) {
+                while (getchar() != '\n');
                 printf("   Ошибка ввода размера массива.\n");
                 continue;
             }
@@ -441,6 +480,7 @@ int main() {
                 printf("   Элемент [%d]: ", i);
                 ok_in = scanf("%lf", &arr[i]);
                 if (ok_in != 1) {
+                    while (getchar() != '\n');
                     printf("   Ошибка ввода элемента [%d].\n", i);
                     bad_input = 1;
                     break;
@@ -475,26 +515,12 @@ int main() {
     return 0;
 }
 
-// выбор промежутка
-int otr(double xn, double xk) {
-    int a; // номер промежутка
-    int ok_in; // результат ввода
-    printf("   Выберите тип промежутка:\n");
-    printf("   1. Отрезок [%.2lf, %.2lf]\n", xn, xk);
-    printf("   2. Полуинтервал (%.2lf, %.2lf]\n", xn, xk);
-    printf("   3. Полуинтервал [%.2lf, %.2lf)\n", xn, xk);
-    printf("   4. Интервал (%.2lf, %.2lf)\n", xn, xk);
-    printf("   Ваш выбор: ");
-    ok_in = scanf("%d", &a);
-    if (ok_in != 1) {
-        return 0;
-    }
-    return a;
-}
-
 // переставляет элементы: сначала < 0, потом == 0, потом > 0
 void group_mas(double arr[], int n) {
-    double tmp[100]; // временный массив
+    double* tmp = (double*)malloc((size_t)n * sizeof(double)); // временный динамический массив
+    if (tmp == NULL) {
+        return;
+    }
     int k = 0; // индекс во временном массиве
 
     // отрицательные
@@ -525,15 +551,15 @@ void group_mas(double arr[], int n) {
     for (int i = 0; i < n; i++) {
         arr[i] = tmp[i];
     }
+
+    free(tmp);
+    tmp = NULL;
 }
 
-// подготовка значений и масштаба графика (одномерный массив по столбцам)
+// подготовка значений графика (одномерный массив по столбцам)
 void prep_graph(double xn, double xk, double (*fn)(double), int func_choice,
-    double vals[60], double* y_min_out, double* y_max_out) {
+                double vals[60]) {
     int width = 60; // ширина поля
-
-    double y_min = 1000000.0; // минимум по Y
-    double y_max = -1000000.0; // максимум по Y
 
     for (int j = 0; j < width; j++) {
         double current_x = xn + (xk - xn) * j / (width - 1); // X текущего столбца
@@ -541,34 +567,8 @@ void prep_graph(double xn, double xk, double (*fn)(double), int func_choice,
             vals[j] = NAN;
             continue;
         }
-        double sy = fn(current_x); // значение функции в столбце
-        vals[j] = sy;
-        if (sy < y_min) y_min = sy;
-        if (sy > y_max) y_max = sy;
+        vals[j] = fn(current_x); // значение функции в столбце
     }
-
-    if (y_min > y_max) {
-        y_min = -5.0;
-        y_max = 5.0;
-    }
-    else if (y_max - y_min < 0.0001) {
-        y_min -= 1.0;
-        y_max += 1.0;
-    }
-    else {
-        double delta = 0.1 * (y_max - y_min); // небольшой отступ сверху и снизу
-        y_min -= delta;
-        y_max += delta;
-    }
-
-    *y_min_out = y_min;
-    *y_max_out = y_max;
-}
-
-// простой генератор числа в [0, 1)
-double rand_num(int seed, int nom) {
-    double val = fabs(sin((double)(seed + nom) * 12.9898));
-    return val - (double)((int)val);
 }
 
 // первая функция: F1(x) = sin(pi * x) / x - 2 * cos(2 * pi * x)
